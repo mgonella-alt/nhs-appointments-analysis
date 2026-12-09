@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NHS GP Appointments 2021–22</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{color-scheme:light;
+ --page:#f6f7f9;--surface:#ffffff;--ink:#191919;--ink2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;--ring:rgba(11,11,11,.10);
+ --accent:#257de0;--good:#006c10;--bad:#c23435;
+ --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac;--s6:#008a17;--s7:#6a4ce2;--s8:#ec4647;--muted:#b9bec7;}
+:root[data-theme="dark"]{color-scheme:dark;
+ --page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--ring:rgba(255,255,255,.10);
+ --accent:#338ced;--good:#53c556;--bad:#eb6263;
+ --s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b;--s6:#0aac23;--s7:#9887ef;--s8:#eb6263;--muted:#4a4f57;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--ink);line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 24px 48px}
+header{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap;margin-bottom:20px}
+.eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
+h1{font-size:1.85rem;font-weight:750;letter-spacing:-.01em;margin:4px 0 6px}
+.lede{color:var(--ink2);max-width:760px}
+.meta{font-size:.8rem;color:var(--ink2);text-align:right}
+.meta a{color:var(--accent)}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+.controls label{font-size:.8rem;color:var(--ink2);font-weight:600}
+select,button{font:inherit;font-size:.85rem;color:var(--ink);background:var(--surface);border:1px solid var(--ring);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--axis)}
+.seg{display:inline-flex;border:1px solid var(--ring);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;border-radius:0;padding:7px 14px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.spacer{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:16px 18px}
+.kpi .l{font-size:.78rem;color:var(--ink2);font-weight:600}
+.kpi .v{font-size:1.9rem;font-weight:750;margin-top:2px;letter-spacing:-.01em}
+.kpi .n{font-size:.78rem;color:var(--ink2);margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--ring);border-radius:12px;padding:16px 18px 14px;min-width:0}
+.card.span2{grid-column:span 2}
+.card h2{font-size:1rem;font-weight:700}
+.card .sub{font-size:.82rem;color:var(--ink2);margin:2px 0 10px}
+.card .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.card .tbtn{font-size:.72rem;padding:4px 9px;white-space:nowrap}
+.cv{position:relative;height:300px}
+.card.tall .cv{height:420px}
+.tbl{display:none;max-height:300px;overflow:auto}
+.card.showtable .tbl{display:block}.card.showtable .cv{display:none}
+table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid)}
+th{color:var(--ink2);font-weight:600;position:sticky;top:0;background:var(--surface)}
+td.num,th.num{text-align:right}
+.static .tbl{display:block;max-height:420px}
+section.notes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+section.notes .card ul{padding-left:18px;margin-top:8px}
+section.notes .card li{margin:6px 0;font-size:.9rem}
+footer{margin-top:22px;font-size:.78rem;color:var(--ink2);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+@media(max-width:860px){.grid,section.notes{grid-template-columns:1fr}.card.span2{grid-column:auto}.meta{text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div>
+  <div class="eyebrow">Public sector · Healthcare analytics · LSE DA201</div>
+  <h1>NHS GP Appointments 2021–22</h1>
+  <p class="lede">Diagnostic analysis of 296m NHS England GP appointments (August 2021 to June 2022): seasonality, service settings, missed appointments and booking waits, to test whether the NHS needs more staff or better use of the capacity it has.</p>
+ </div>
+ <div class="meta">Michael Gonella &middot; Data Analytics Portfolio<br>Data: NHS England appointments in general practice (extracts provided by LSE for the DA201 course: national_categories.xlsx, appointments_regional.csv)</div>
+</header>
+<div class="controls">
+ <label for="view">Period</label><select id="view"><option value="Aug 2021 – Jun 2022 (all)">Aug 2021 – Jun 2022 (all)</option><option value="Autumn 2021 (Sep–Nov)">Autumn 2021 (Sep–Nov)</option><option value="Winter 2021/22 (Dec–Feb)">Winter 2021/22 (Dec–Feb)</option><option value="Spring 2022 (Mar–May)">Spring 2022 (Mar–May)</option></select>
+ <span class="spacer"></span>
+ <div class="seg" role="group" aria-label="Theme"><button id="tLight" aria-pressed="true">Light</button><button id="tDark" aria-pressed="false">Dark</button></div>
+</div>
+<div class="kpis" id="kpis"></div>
+<div class="grid" id="grid"></div>
+<section class="notes">
+ <div class="card"><h2>Key findings</h2><ul><li>Demand is seasonal, not runaway: monthly appointments peaked at 30.4m in November 2021, fell to 25.1m in December, recovered to 29.6m in March 2022 and dropped to 23.9m in April 2022.</li><li>General Practice delivers 91% of appointments; every other service setting together is under 9%, so capacity planning is mainly a GP-practice question.</li><li>13.3m appointments were missed (DNA), 4.69% of those with a known outcome. The rate peaked at 5.45% in October 2021 and stayed between 4.4% and 4.7% through 2022: a steady loss, not a growing one.</li><li>Access is fast for most patients: 44% are booked for the same day and 74% within a week; waits over 28 days stayed between 2.2% and 4.1% a month.</li><li>Face-to-face is still the main mode (62%), telephone second (34%); video/online is only 0.5%. Cutting missed appointments by 5% would free about 0.7m appointments over the period.</li></ul></div>
+ <div class="card"><h2>Data &amp; method</h2><ul><li>Service settings, daily volumes and sub-ICB locations come from national_categories.xlsx (Aug 2021 – Jun 2022); outcome, mode and booking wait come from appointments_regional.csv, limited to the same months.</li><li>DNA rate = DNA ÷ (Attended + DNA): appointments with an Unknown outcome are excluded, as in Michael&#x27;s notebook.</li><li>Booking-wait shares exclude the &#x27;Unknown / Data Quality&#x27; band; weekly totals use full Monday–Sunday weeks only.</li><li>The extracts were pre-cleaned by LSE; GP systems have no national data-entry standard, so results describe trends rather than exact operational counts.</li></ul></div>
+</section>
+<footer><span>Built with Python (pandas) and Chart.js &middot; hover any chart for values, or switch it to a table.</span><span></span></footer>
+</div>
+<script>
+const SPEC={"defaultView":"Aug 2021 – Jun 2022 (all)","views":{"Aug 2021 – Jun 2022 (all)":{"kpis":[["Appointments","296.05m","01 Aug 2021 to 30 Jun 2022"],["General Practice share","91.5%","of appointments, by service setting"],["Missed (DNA) rate","4.69%","of appointments with a known outcome"],["Booked same day","44.3%","of appointments with a known wait"]],"charts":[{"type":"line","title":"Weekly appointments","sub":"Total appointments per full week (Mon–Sun), all service settings","labels":["02 Aug 21","09 Aug 21","16 Aug 21","23 Aug 21","30 Aug 21","06 Sep 21","13 Sep 21","20 Sep 21","27 Sep 21","04 Oct 21","11 Oct 21","18 Oct 21","25 Oct 21","01 Nov 21","08 Nov 21","15 Nov 21","22 Nov 21","29 Nov 21","06 Dec 21","13 Dec 21","20 Dec 21","27 Dec 21","03 Jan 22","10 Jan 22","17 Jan 22","24 Jan 22","31 Jan 22","07 Feb 22","14 Feb 22","21 Feb 22","28 Feb 22","07 Mar 22","14 Mar 22","21 Mar 22","28 Mar 22","04 Apr 22","11 Apr 22","18 Apr 22","25 Apr 22","02 May 22","09 May 22","16 May 22","23 May 22","30 May 22","06 Jun 22","13 Jun 22","20 Jun 22"],"series":[{"name":"Appointments","data":[5623846.0,5650768.0,5672122.0,5653249.0,4634213.0,6216714.0,6622960.0,6971091.0,7168345.0,7397677.0,7353226.0,7153673.0,6554995.0,6998706.0,6977700.0,6877729.0,6760932.0,6641831.0,6534298.0,6410843.0,5437488.0,2916222.0,4993620.0,6379514.0,6389874.0,6448736.0,6527506.0,6501211.0,6151190.0,6176603.0,6525685.0,6519288.0,6441386.0,6363906.0,6374957.0,6263711.0,4975533.0,5010634.0,6451336.0,5243863.0,6551409.0,6563471.0,6560381.0,3776745.0,6523679.0,6447277.0,6440515.0]}],"fmt":"num","span":2,"tall":true},{"type":"hbar","title":"Appointments by service setting","sub":"Share of all appointments","labels":["General Practice","Unmapped","Primary Care Network","Other","Extended Access Provision"],"series":[{"name":"Share","data":[91.476,3.7429,2.215,1.8308,0.7353]}],"fmt":"pct"},{"type":"hbar","title":"Appointment outcome","sub":"Share of all appointments (regional file)","labels":["Attended","DNA","Unknown"],"series":[{"name":"Share","data":[91.424,4.4987,4.0773],"colors":[0,7,"muted"]}],"fmt":"pct"},{"type":"hbar","title":"Appointment mode","sub":"Share of all appointments","labels":["Face-to-Face","Telephone","Unknown","Home Visit","Video/Online"],"series":[{"name":"Share","data":[61.9847,33.8713,2.9501,0.6726,0.5214]}],"fmt":"pct"},{"type":"bar","title":"Time from booking to appointment","sub":"Share of appointments with a known wait","labels":["Same day","1 day","2–7 days","8–14 days","15–21 days","22–28 days","28+ days"],"series":[{"name":"Share","data":[44.2704,8.7451,20.5282,12.6775,6.5756,3.8636,3.3396]}],"fmt":"pct"},{"type":"line","title":"Missed appointment (DNA) rate by month","sub":"DNA ÷ (Attended + DNA), regional file","labels":["Aug 21","Sep 21","Oct 21","Nov 21","Dec 21","Jan 22","Feb 22","Mar 22","Apr 22","May 22","Jun 22"],"series":[{"name":"DNA rate","data":[4.1211,4.8797,5.4483,4.9082,4.9844,4.3611,4.4074,4.5323,4.5466,4.5191,4.6931]}],"fmt":"dec2","suffix":"%","span":2,"zero":false},{"type":"hbar","title":"Busiest sub-ICB locations","sub":"Top 10 by total appointments","labels":["NHS North West London · W2U3Z","NHS North East London · A3A8R","NHS Kent and Medway · 91Q","NHS Hampshire and Isle Of Wight · D9Y0V","NHS South East London · 72Q","NHS Devon · 15N","NHS South West London · 36L","NHS Black Country · D2P2L","NHS North Central London · 93C","NHS Birmingham and Solihull · 15E"],"series":[{"name":"Appointments","data":[12142390.0,9588891.0,9286167.0,8288102.0,7850170.0,7447758.0,7155030.0,7033637.0,6747958.0,6383746.0]}],"fmt":"num","span":2}]},"Autumn 2021 (Sep–Nov)":{"kpis":[["Appointments","89.23m","01 Sep 2021 to 30 Nov 2021"],["General Practice share","91.1%","of appointments, by service setting"],["Missed (DNA) rate","5.08%","of appointments with a known outcome"],["Booked same day","41.9%","of appointments with a known wait"]],"charts":[{"type":"line","title":"Weekly appointments","sub":"Total appointments per full week (Mon–Sun), all service settings","labels":["06 Sep 21","13 Sep 21","20 Sep 21","27 Sep 21","04 Oct 21","11 Oct 21","18 Oct 21","25 Oct 21","01 Nov 21","08 Nov 21","15 Nov 21","22 Nov 21"],"series":[{"name":"Appointments","data":[6216714.0,6622960.0,6971091.0,7168345.0,7397677.0,7353226.0,7153673.0,6554995.0,6998706.0,6977700.0,6877729.0,6760932.0]}],"fmt":"num","span":2,"tall":true},{"type":"hbar","title":"Appointments by service setting","sub":"Share of all appointments","labels":["General Practice","Unmapped","Primary Care Network","Other","Extended Access Provision"],"series":[{"name":"Share","data":[91.1281,4.4371,1.9161,1.8407,0.678]}],"fmt":"pct"},{"type":"hbar","title":"Appointment outcome","sub":"Share of all appointments (regional file)","labels":["Attended","Unknown","DNA"],"series":[{"name":"Share","data":[90.3216,4.8426,4.8358],"colors":[0,"muted",7]}],"fmt":"pct"},{"type":"hbar","title":"Appointment mode","sub":"Share of all appointments","labels":["Face-to-Face","Telephone","Unknown","Home Visit","Video/Online"],"series":[{"name":"Share","data":[62.4998,33.0737,3.2562,0.6206,0.5496]}],"fmt":"pct"},{"type":"bar","title":"Time from booking to appointment","sub":"Share of appointments with a known wait","labels":["Same day","1 day","2–7 days","8–14 days","15–21 days","22–28 days","28+ days"],"series":[{"name":"Share","data":[41.9052,8.714,21.4192,13.3809,6.873,3.9633,3.7444]}],"fmt":"pct"},{"type":"line","title":"Missed appointment (DNA) rate by month","sub":"DNA ÷ (Attended + DNA), regional file","labels":["Sep 21","Oct 21","Nov 21"],"series":[{"name":"DNA rate","data":[4.8797,5.4483,4.9082]}],"fmt":"dec2","suffix":"%","span":2,"zero":false},{"type":"hbar","title":"Busiest sub-ICB locations","sub":"Top 10 by total appointments","labels":["NHS North West London · W2U3Z","NHS North East London · A3A8R","NHS Kent and Medway · 91Q","NHS Hampshire and Isle Of Wight · D9Y0V","NHS South East London · 72Q","NHS Devon · 15N","NHS South West London · 36L","NHS Black Country · D2P2L","NHS North Central London · 93C","NHS Birmingham and Solihull · 15E"],"series":[{"name":"Appointments","data":[3529382.0,2843978.0,2804250.0,2509393.0,2366926.0,2263410.0,2124634.0,2123908.0,2013102.0,1880803.0]}],"fmt":"num","span":2}]},"Winter 2021/22 (Dec–Feb)":{"kpis":[["Appointments","76.13m","01 Dec 2021 to 28 Feb 2022"],["General Practice share","91.8%","of appointments, by service setting"],["Missed (DNA) rate","4.58%","of appointments with a known outcome"],["Booked same day","45.9%","of appointments with a known wait"]],"charts":[{"type":"line","title":"Weekly appointments","sub":"Total appointments per full week (Mon–Sun), all service settings","labels":["06 Dec 21","13 Dec 21","20 Dec 21","27 Dec 21","03 Jan 22","10 Jan 22","17 Jan 22","24 Jan 22","31 Jan 22","07 Feb 22","14 Feb 22","21 Feb 22"],"series":[{"name":"Appointments","data":[6534298.0,6410843.0,5437488.0,2916222.0,4993620.0,6379514.0,6389874.0,6448736.0,6527506.0,6501211.0,6151190.0,6176603.0]}],"fmt":"num","span":2,"tall":true},{"type":"hbar","title":"Appointments by service setting","sub":"Share of all appointments","labels":["General Practice","Unmapped","Primary Care Network","Other","Extended Access Provision"],"series":[{"name":"Share","data":[91.8119,3.4218,2.2249,1.8104,0.731]}],"fmt":"pct"},{"type":"hbar","title":"Appointment outcome","sub":"Share of all appointments (regional file)","labels":["Attended","DNA","Unknown"],"series":[{"name":"Share","data":[91.6869,4.4023,3.9108],"colors":[0,7,"muted"]}],"fmt":"pct"},{"type":"hbar","title":"Appointment mode","sub":"Share of all appointments","labels":["Face-to-Face","Telephone","Unknown","Home Visit","Video/Online"],"series":[{"name":"Share","data":[60.7612,35.145,2.9016,0.6875,0.5048]}],"fmt":"pct"},{"type":"bar","title":"Time from booking to appointment","sub":"Share of appointments with a known wait","labels":["Same day","1 day","2–7 days","8–14 days","15–21 days","22–28 days","28+ days"],"series":[{"name":"Share","data":[45.8621,8.9723,20.8044,11.9758,5.9761,3.4825,2.9268]}],"fmt":"pct"},{"type":"line","title":"Missed appointment (DNA) rate by month","sub":"DNA ÷ (Attended + DNA), regional file","labels":["Dec 21","Jan 22","Feb 22"],"series":[{"name":"DNA rate","data":[4.9844,4.3611,4.4074]}],"fmt":"dec2","suffix":"%","span":2,"zero":false},{"type":"hbar","title":"Busiest sub-ICB locations","sub":"Top 10 by total appointments","labels":["NHS North West London · W2U3Z","NHS North East London · A3A8R","NHS Kent and Medway · 91Q","NHS Hampshire and Isle Of Wight · D9Y0V","NHS South East London · 72Q","NHS Devon · 15N","NHS South West London · 36L","NHS Black Country · D2P2L","NHS North Central London · 93C","NHS Birmingham and Solihull · 15E"],"series":[{"name":"Appointments","data":[3126180.0,2455634.0,2397533.0,2108775.0,2010772.0,1911520.0,1836082.0,1810721.0,1740894.0,1635043.0]}],"fmt":"num","span":2}]},"Spring 2022 (Mar–May)":{"kpis":[["Appointments","81.00m","01 Mar 2022 to 31 May 2022"],["General Practice share","91.8%","of appointments, by service setting"],["Missed (DNA) rate","4.53%","of appointments with a known outcome"],["Booked same day","44.7%","of appointments with a known wait"]],"charts":[{"type":"line","title":"Weekly appointments","sub":"Total appointments per full week (Mon–Sun), all service settings","labels":["07 Mar 22","14 Mar 22","21 Mar 22","28 Mar 22","04 Apr 22","11 Apr 22","18 Apr 22","25 Apr 22","02 May 22","09 May 22","16 May 22","23 May 22"],"series":[{"name":"Appointments","data":[6519288.0,6441386.0,6363906.0,6374957.0,6263711.0,4975533.0,5010634.0,6451336.0,5243863.0,6551409.0,6563471.0,6560381.0]}],"fmt":"num","span":2,"tall":true},{"type":"hbar","title":"Appointments by service setting","sub":"Share of all appointments","labels":["General Practice","Unmapped","Primary Care Network","Other","Extended Access Provision"],"series":[{"name":"Share","data":[91.7771,3.1159,2.4946,1.8165,0.7959]}],"fmt":"pct"},{"type":"hbar","title":"Appointment outcome","sub":"Share of all appointments (regional file)","labels":["Attended","DNA","Unknown"],"series":[{"name":"Share","data":[91.9252,4.3638,3.7109],"colors":[0,7,"muted"]}],"fmt":"pct"},{"type":"hbar","title":"Appointment mode","sub":"Share of all appointments","labels":["Face-to-Face","Telephone","Unknown","Home Visit","Video/Online"],"series":[{"name":"Share","data":[62.9777,33.054,2.737,0.7095,0.5218]}],"fmt":"pct"},{"type":"bar","title":"Time from booking to appointment","sub":"Share of appointments with a known wait","labels":["Same day","1 day","2–7 days","8–14 days","15–21 days","22–28 days","28+ days"],"series":[{"name":"Share","data":[44.7193,8.7327,19.9784,12.7525,6.6837,3.9537,3.1796]}],"fmt":"pct"},{"type":"line","title":"Missed appointment (DNA) rate by month","sub":"DNA ÷ (Attended + DNA), regional file","labels":["Mar 22","Apr 22","May 22"],"series":[{"name":"DNA rate","data":[4.5323,4.5466,4.5191]}],"fmt":"dec2","suffix":"%","span":2,"zero":false},{"type":"hbar","title":"Busiest sub-ICB locations","sub":"Top 10 by total appointments","labels":["NHS North West London · W2U3Z","NHS North East London · A3A8R","NHS Kent and Medway · 91Q","NHS Hampshire and Isle Of Wight · D9Y0V","NHS South East London · 72Q","NHS Devon · 15N","NHS South West London · 36L","NHS Black Country · D2P2L","NHS North Central London · 93C","NHS Birmingham and Solihull · 15E"],"series":[{"name":"Appointments","data":[3402846.0,2649439.0,2532394.0,2277699.0,2145203.0,2033245.0,1972031.0,1906520.0,1852447.0,1770973.0]}],"fmt":"num","span":2}]}}};
+const SLOTS=['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'];
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const charts={};
+function fmt(v,f){if(v===null||v===undefined||Number.isNaN(v))return '–';
+ const a=Math.abs(v);
+ const short=(x,p)=>a>=1e9?(x/1e9).toFixed(1)+'bn':a>=1e6?(x/1e6).toFixed(1)+'m':a>=1e4?(x/1e3).toFixed(0)+'k':x.toLocaleString('en-GB',{maximumFractionDigits:p});
+ switch(f){case 'gbp':return '£'+short(v,0);case 'usd':return '$'+short(v,0);case 'eur':return '€'+short(v,0);
+  case 'usdm':return '$'+v.toLocaleString('en-GB',{maximumFractionDigits:0})+'m';
+  case 'pct':return v.toLocaleString('en-GB',{maximumFractionDigits:1})+'%';
+  case 'dec1':return v.toLocaleString('en-GB',{minimumFractionDigits:1,maximumFractionDigits:1});
+  case 'dec2':return v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+  case 'gbpf':return '£'+Math.round(v).toLocaleString('en-GB');case 'usdf':return '$'+Math.round(v).toLocaleString('en-GB');case 'eurf':return '€'+Math.round(v).toLocaleString('en-GB');
+  case 'int':return Math.round(v).toLocaleString('en-GB');
+  case 'year':return String(v);
+  default:return short(v,1);}}
+function colorFor(c,i,s){if(s.color==='muted')return css('--muted');const k=(s.slot!==undefined?s.slot:i);return css(SLOTS[k%8]);}
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+function tableHTML(c){
+ if(c.type==='table'){let h='<table><thead><tr>'+c.columns.map((k,j)=>`<th class="${c.colfmt&&c.colfmt[j]&&c.colfmt[j]!=='text'?'num':''}">${esc(k)}</th>`).join('')+'</tr></thead><tbody>';
+  c.rows.forEach(r=>{h+='<tr>'+r.map((v,j)=>{const f=c.colfmt?c.colfmt[j]:'text';return f&&f!=='text'?`<td class="num">${fmt(v,f)}</td>`:`<td>${esc(v)}</td>`}).join('')+'</tr>'});return h+'</tbody></table>';}
+ if(c.type==='scatter'){let h=`<table><thead><tr><th>${esc(c.pointLabel||'Point')}</th><th class="num">${esc(c.xTitle||'x')}</th><th class="num">${esc(c.yTitle||'y')}</th></tr></thead><tbody>`;
+  c.series.forEach(s=>s.points.forEach(p=>{h+=`<tr><td>${esc(p.label||s.name)}</td><td class="num">${fmt(p.x,c.xfmt)}</td><td class="num">${fmt(p.y,c.fmt)}</td></tr>`}));return h+'</tbody></table>';}
+ let h='<table><thead><tr><th>'+esc(c.catTitle||'')+'</th>'+c.series.map(s=>`<th class="num">${esc(s.name)}</th>`).join('')+'</tr></thead><tbody>';
+ c.labels.forEach((l,i)=>{h+=`<tr><td>${esc(l)}</td>`+c.series.map(s=>`<td class="num">${fmt(s.data[i],c.fmt)}</td>`).join('')+'</tr>'});return h+'</tbody></table>';}
+function build(c,el){
+ const grid=css('--grid'),ink2=css('--ink2'),axis=css('--axis'),surface=css('--surface');
+ const horiz=c.type==='hbar', stacked=!!c.stacked, multi=(c.series||[]).length>1;
+ let type=c.type==='hbar'||c.type==='bar'?'bar':c.type;
+ const ds=(c.series||[]).map((s,i)=>{const col=colorFor(c,i,s);
+  if(type==='scatter')return{label:s.name,data:s.points,backgroundColor:col+'cc',borderColor:surface,borderWidth:1,pointRadius:c.r||4.5,pointHoverRadius:7};
+  if(type==='line')return{label:s.name,data:s.data,borderColor:col,backgroundColor:col,borderWidth:2,pointRadius:c.points===false?0:(c.labels.length>40?0:3),pointHoverRadius:5,tension:0,spanGaps:true,fill:false};
+  return{label:s.name,data:s.data,backgroundColor:s.colors?s.colors.map(k=>k==='muted'?css('--muted'):css(SLOTS[k%8])):col,borderRadius:stacked?0:4,borderSkipped:horiz?'left':'bottom',borderColor:surface,borderWidth:stacked?{top:horiz?0:2,right:horiz?2:0}:0,maxBarThickness:c.thick||28,categoryPercentage:.78,barPercentage:multi&&!stacked?.92:.8};});
+ const valAxis={grid:{color:grid,drawTicks:false},border:{display:false},ticks:{color:ink2,padding:6,precision:(c.fmt==='int'?0:undefined),callback:v=>fmt(v,c.fmt)},stacked,beginAtZero:c.zero!==false,title:{display:!!c.yTitle,text:c.yTitle||'',color:ink2}};
+ if(c.yMax!==undefined)valAxis.max=c.yMax; if(c.yMin!==undefined)valAxis.min=c.yMin;
+ const catAxis={grid:{display:false},border:{color:axis},ticks:{color:ink2,autoSkip:!horiz&&c.labels&&c.labels.length>14,maxRotation:0,font:{size:11}},stacked,title:{display:!!c.xTitle&&type!=='scatter',text:c.xTitle||'',color:ink2}};
+ let scales=horiz?{x:valAxis,y:catAxis}:{x:catAxis,y:valAxis};
+ if(type==='scatter'){scales={x:{type:'linear',grid:{color:grid},border:{display:false},ticks:{color:ink2,callback:v=>fmt(v,c.xfmt)},title:{display:true,text:c.xTitle,color:ink2},min:c.xMin,max:c.xMaxV},y:{grid:{color:grid},border:{display:false},ticks:{color:ink2,callback:v=>fmt(v,c.fmt)},title:{display:true,text:c.yTitle,color:ink2},min:c.yMin,max:c.yMax}};}
+ if(c.type==='line'&&c.yMin!==undefined)scales.y.beginAtZero=false;
+ const cfg={type,data:{labels:c.labels,datasets:ds},options:{indexAxis:horiz?'y':'x',maintainAspectRatio:false,animation:{duration:350},
+  interaction:type==='line'?{mode:'index',intersect:false}:{mode:'nearest',intersect:type==='scatter'},
+  plugins:{legend:{display:multi||!!c.legend,position:'top',align:'start',labels:{color:ink2,boxWidth:10,boxHeight:10,useBorderRadius:true,borderRadius:2,font:{size:12}}},
+   tooltip:{backgroundColor:css('--ink'),titleColor:css('--surface'),bodyColor:css('--surface'),padding:10,cornerRadius:8,
+    callbacks:{label:ctx=>{if(type==='scatter'){const p=ctx.raw;return (p.label?p.label+': ':'')+`${c.xTitle} ${fmt(p.x,c.xfmt)}, ${c.yTitle} ${fmt(p.y,c.fmt)}`;}
+     return (multi?ctx.dataset.label+': ':'')+fmt(horiz?ctx.parsed.x:ctx.parsed.y,c.fmt)+(c.suffix||'');}}}},scales}};
+ if(type==='line')cfg.options.plugins.tooltip.callbacks.title=items=>items[0].label;
+ return new Chart(el,cfg);}
+let current=SPEC.defaultView;
+function render(){const v=SPEC.views[current];
+ document.getElementById('kpis').innerHTML=v.kpis.map(k=>`<div class="kpi"><div class="l">${esc(k[0])}</div><div class="v">${esc(k[1])}</div><div class="n">${esc(k[2]||'')}</div></div>`).join('');
+ Object.values(charts).forEach(ch=>ch.destroy());
+ const g=document.getElementById('grid');g.innerHTML='';
+ v.charts.forEach((c,i)=>{const d=document.createElement('div');d.className='card'+(c.span===2?' span2':'')+(c.tall?' tall':'')+(c.type==='table'?' static':'');
+  d.innerHTML=`<div class="head"><div><h2>${esc(c.title)}</h2><div class="sub">${esc(c.sub||'')}</div></div>${c.type==='table'?'':'<button class="tbtn" aria-pressed="false">Table</button>'}</div>`+(c.type==='table'?'':'<div class="cv"><canvas role="img" aria-label="'+esc(c.title)+'"></canvas></div>')+`<div class="tbl">${tableHTML(c)}</div>`;
+  g.appendChild(d);
+  if(c.type==='hbar'&&c.labels.length>12)d.querySelector('.cv').style.height=Math.max(300,c.labels.length*19+60)+'px';
+  if(c.type!=='table'){charts[i]=build(c,d.querySelector('canvas'));
+   const b=d.querySelector('.tbtn');b.onclick=()=>{const on=d.classList.toggle('showtable');b.textContent=on?'Chart':'Table';b.setAttribute('aria-pressed',on)};}});}
+function setTheme(t){document.documentElement.dataset.theme=t;document.getElementById('tLight').setAttribute('aria-pressed',t==='light');document.getElementById('tDark').setAttribute('aria-pressed',t==='dark');
+ try{localStorage.setItem('mg-theme',t)}catch(e){} render();}
+document.getElementById('tLight').onclick=()=>setTheme('light');document.getElementById('tDark').onclick=()=>setTheme('dark');
+const sel=document.getElementById('view');if(sel)sel.onchange=e=>{current=e.target.value;render();};
+let t0='light';try{t0=localStorage.getItem('mg-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}
+setTheme(t0);
+</script>
+</body>
+</html>
