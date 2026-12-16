@@ -1,8 +1,8 @@
-# NHS GP Appointments 2021–22
+# NHS GP Appointments 2021–22: Is capacity the problem?
 
 *Public sector · Healthcare analytics · LSE DA201*
 
-Does the NHS need more GP staff, or better use of the capacity it already has? This project is my diagnostic analysis of 296m NHS England GP appointments from August 2021 to June 2022. It covers seasonality, service settings, missed appointments and booking waits. It was my Course 2 assignment (Data Analytics using Python) on the LSE Data Analytics Career Accelerator.
+Does the NHS need more GP staff, or better use of the capacity it already has? This project is my diagnostic analysis of 296m NHS England GP appointments from August 2021 to June 2022. It covers seasonality, daily load, service settings, missed appointments (by booking wait and by region), booking waits and appointment length. It was my Course 2 assignment (Data Analytics using Python) on the LSE Data Analytics Career Accelerator.
 
 **[Open the interactive dashboard](https://mgonella-alt.github.io/nhs-appointments-analysis/)** · [Findings deck (PDF)](deck/nhs-appointments-analysis-findings.pdf) · [My report (PDF)](coursework/Gonella_Michael_DA201_Report.pdf) · [My notebook](coursework/Gonella_Michael_DA201_Assignment_Notebook_Final_Submission.ipynb)
 
@@ -12,7 +12,7 @@ Does the NHS need more GP staff, or better use of the capacity it already has? T
 
 **Optimise before expanding.** Demand is high but follows a predictable seasonal pattern, and the missed-appointment rate is steady rather than rising. The data does not support an immediate large-scale rise in staff. The better levers are:
 
-1. **Reduce missed appointments** with reminders and more flexible booking.
+1. **Reduce missed appointments** with reminders aimed at pre-booked appointments (they carry 83% of missed ones) and at the ICBs with the highest DNA rates.
 2. **Plan staffing around the known seasonal peaks** (autumn and early spring).
 3. **Standardise how appointment data is recorded,** so capacity can be monitored reliably (about 4% of appointments have an unknown outcome, and some service settings are unmapped).
 
@@ -24,11 +24,17 @@ Does the NHS need more GP staff, or better use of the capacity it already has? T
 
 ## Key findings
 
-- Demand is seasonal, not runaway: monthly appointments peaked at 30.4m in November 2021, fell to 25.1m in December, recovered to 29.6m in March 2022 and dropped to 23.9m in April 2022.
-- General Practice delivers 91% of appointments; every other service setting together is under 9%, so capacity planning is mainly a GP-practice question.
-- 13.3m appointments were missed (DNA), 4.69% of those with a known outcome. The rate peaked at 5.45% in October 2021 and stayed between 4.4% and 4.7% through 2022: a steady loss, not a growing one.
-- Access is fast for most patients: 44% are booked for the same day and 74% within a week; waits over 28 days stayed between 2.2% and 4.1% a month.
-- Face-to-face is still the main mode (62%), telephone second (34%); video/online is only 0.5%. Cutting missed appointments by 5% would free about 0.7m appointments over the period.
+- Demand is high but seasonal, not runaway: monthly appointments peaked at 30.4m in November 2021 and dropped to 23.9m in April 2022. An average working day carried 1.26m appointments; November 2021 averaged 1.35m a day and the busiest single day was 15 November 2021 (1.48m).
+- 13.3m appointments were missed (DNA), 4.69% of those with a known outcome. The rate peaked at 5.45% in October 2021 and stayed between 4.4% and 4.7% through 2022: a steady loss, not a growing one. Cutting missed appointments by 5% would free about 0.67m appointments over the period.
+- The longer the wait, the more patients miss: 1.8% of same-day appointments are missed, against 10.8% of those booked more than 28 days ahead. Appointments booked a day or more ahead are 56% of the total but 83% of DNAs, so reminders should target pre-booked slots.
+- Missed appointments vary twofold by region: the DNA rate ranges from 3.1% in Mid and South Essex to 6.4% in Greater Manchester, and all 5 London ICBs are above 5%. A national target would miss where the loss is concentrated.
+- Most appointments are short and quick to get: 49% of those with a recorded duration last 10 minutes or less and only 7% run over 30 minutes (Dec 2021 – Jun 2022; 24% have no duration recorded). 44% are booked for the same day.
+
+### Added in December 2026
+
+The dashboard now also shows appointments per working day (by month, and how many working days fall in each daily-volume band), the missed-appointment rate by booking wait, the missed-appointment rate for all 42 Integrated Care Boards, and how long appointments last (from `actual_duration.csv`). The findings above and the deck were updated to match.
+
+There is no capacity line on the daily chart yet: the data files hold no official capacity figure, and I only want to draw one from a source I can cite. The chart shows the actual daily load, so a threshold can be added once that figure is confirmed.
 
 ## What's in this repo
 
@@ -36,6 +42,7 @@ Does the NHS need more GP staff, or better use of the capacity it already has? T
 coursework/                my original assignment: notebook, report (PDF) and presentation
 index.html                 interactive dashboard (self-contained, Chart.js), with a period filter by season
 analysis/                  Python that rebuilds the dashboard from data/
+analysis/notebook/         a copy of my notebook with one pandas-3 fix, rerun end to end
 deck/                      findings deck (.pptx and .pdf)
 data/                      the four course data files and the NHS metadata note
 images/                    dashboard screenshots (light and dark)
@@ -48,7 +55,10 @@ The analysis in `coursework/` is my own submitted work and has not been rewritte
 - **Source:** NHS England, *Appointments in General Practice*. The extracts were prepared by LSE for the DA201 course: `actual_duration.csv`, `appointments_regional.csv`, `national_categories.xlsx`, plus `tweets.csv` for the social-media section of the notebook. All files are under 50 MB and included as provided.
 - Service settings, daily volumes and sub-ICB locations come from `national_categories.xlsx` (Aug 2021 – Jun 2022). Outcome, mode and booking wait come from `appointments_regional.csv`, limited to the same months.
 - **DNA rate** = DNA ÷ (Attended + DNA). Appointments with an Unknown outcome are excluded.
-- Booking-wait shares exclude the "Unknown / Data Quality" band. Weekly totals use full Monday–Sunday weeks only.
+- Booking-wait shares and DNA rates by wait exclude the "Unknown / Data Quality" band. Weekly totals use full Monday–Sunday weeks only.
+- **Working days** are Monday to Friday, excluding the 9 England bank holidays in the window (GP practices are mostly closed on those days).
+- **ICB names** come from the sub-ICB location names in `national_categories.xlsx`, matched on `icb_ons_code`.
+- **Appointment length** comes from `actual_duration.csv`, which only covers December 2021 to June 2022. 24% of appointments in it have no duration recorded; those are left out of the shares.
 
 ### Data quality notes
 
@@ -67,7 +77,7 @@ pip install -r analysis/requirements.txt
 python analysis/build.py      # rebuilds index.html from data/
 ```
 
-To rerun the notebook, copy the files from `data/` next to it. When rerun on pandas 3 it reproduces the submitted outputs, except one appendix chart (Summer 2021 weekly by service setting) that stops with a dtype error. The notebook was written on pandas 2.x, so use pandas 2.x for that cell.
+To rerun the notebook, copy the files from `data/` next to it. When rerun on pandas 3 it reproduces the submitted outputs, except one appendix chart (Appendix A1, Summer 2021 weekly by service setting) that stops with a dtype error. [`analysis/notebook/DA201_notebook_pandas3_rerun.ipynb`](analysis/notebook/DA201_notebook_pandas3_rerun.ipynb) is a copy with one line changed in that cell (`np.issubdtype(..., np.datetime64)` becomes `pd.api.types.is_datetime64_any_dtype(...)`), rerun end to end on pandas 3.0 with no errors. The submitted notebook in `coursework/` is unchanged.
 
 ## Tools
 

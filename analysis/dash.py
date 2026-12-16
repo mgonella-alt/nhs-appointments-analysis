@@ -7,6 +7,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__</title>
+__OGTAGS__
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
 :root{color-scheme:light;
@@ -24,6 +25,7 @@ header{display:flex;justify-content:space-between;gap:24px;align-items:flex-star
 .eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
 h1{font-size:1.85rem;font-weight:750;letter-spacing:-.01em;margin:4px 0 6px}
 .lede{color:var(--ink2);max-width:760px}
+.subtitle{font-size:1.15rem;font-weight:650;color:var(--accent);margin:-2px 0 8px}
 .meta{font-size:.8rem;color:var(--ink2);text-align:right}
 .meta a{color:var(--accent)}
 .controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
@@ -68,6 +70,7 @@ footer{margin-top:22px;font-size:.78rem;color:var(--ink2);display:flex;justify-c
  <div>
   <div class="eyebrow">__EYEBROW__</div>
   <h1>__TITLE__</h1>
+  __SUBTITLE__
   <p class="lede">__LEDE__</p>
  </div>
  <div class="meta">Michael Gonella &middot; Data Analytics Portfolio<br>Data: __SOURCE__</div>
@@ -180,7 +183,19 @@ def render(spec, path):
         opts = "".join(f'<option value="{html.escape(k)}">{html.escape(k)}</option>' for k in views)
         filt = f'<label for="view">{html.escape(spec["filterLabel"])}</label><select id="view">{opts}</select>'
     data = {"defaultView": list(views)[0], "views": views}
-    page = (TEMPLATE.replace("__TITLE__", html.escape(spec["title"]))
+    og = ""
+    if spec.get("slug"):
+        url = f"https://mgonella-alt.github.io/{spec['slug']}/"
+        desc = html.escape(spec.get("og_description") or spec["lede"][:200], quote=True)
+        t = html.escape(spec["title"] + (": " + spec["subtitle"] if spec.get("subtitle") else ""), quote=True)
+        og = (f'<meta name="description" content="{desc}">\n'
+              f'<meta property="og:type" content="website">\n<meta property="og:title" content="{t}">\n'
+              f'<meta property="og:description" content="{desc}">\n<meta property="og:url" content="{url}">\n'
+              f'<meta property="og:image" content="{url}images/preview.png">\n'
+              f'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="627">\n'
+              f'<meta name="twitter:card" content="summary_large_image">')
+    sub = f'<p class="subtitle">{html.escape(spec["subtitle"])}</p>' if spec.get("subtitle") else ""
+    page = (TEMPLATE.replace("__OGTAGS__", og).replace("__SUBTITLE__", sub).replace("__TITLE__", html.escape(spec["title"]))
             .replace("__EYEBROW__", html.escape(spec["eyebrow"]))
             .replace("__LEDE__", html.escape(spec["lede"]))
             .replace("__SOURCE__", html.escape(spec["source"]))
