@@ -10,7 +10,9 @@ Does the NHS need more GP staff, or better use of the capacity it already has? T
 
 ## My approach
 
-This was my Course 2 assignment. I started from the brief’s question about capacity and looked at demand over time first, then at missed appointments, because a missed slot is capacity that already exists. The pattern by booking wait was the clearest finding, so my recommendation focuses on reminders for pre-booked appointments rather than more staff. The notebook is my coursework; the web dashboard was added later with Claude’s help.
+This was my Course 2 assignment. I started from the brief’s question about capacity and looked at demand over time first, then at missed appointments, because a missed slot is capacity that already exists. I recommended optimising before expanding: fewer missed appointments, and staffing planned around the seasonal peaks. My notebook listed booking delay as the next thing to test. That was added in December 2026, and it supports the case for reminders: 1.8% of same-day appointments are missed, against 10.8% of those booked 28 or more days ahead.
+
+*The files in `coursework/` are my own submitted work. The web dashboard, deck and later analysis were built with AI assistance (Claude). Figures checked against the source data.*
 
 ## Recommendation
 
