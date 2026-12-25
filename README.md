@@ -8,6 +8,10 @@ Does the NHS need more GP staff, or better use of the capacity it already has? T
 
 ![Dashboard screenshot](images/dashboard.png)
 
+## My approach
+
+This was my Course 2 assignment. I started from the brief’s question about capacity and looked at demand over time first, then at missed appointments, because a missed slot is capacity that already exists. The pattern by booking wait was the clearest finding, so my recommendation focuses on reminders for pre-booked appointments rather than more staff. The notebook is my coursework; the web dashboard was added later with Claude’s help.
+
 ## Recommendation
 
 **Optimise before expanding.** Demand is high but follows a predictable seasonal pattern, and the missed-appointment rate is steady rather than rising. The data does not support an immediate large-scale rise in staff. The better levers are:
